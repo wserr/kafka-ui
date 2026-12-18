@@ -26,6 +26,8 @@ import com.bmuschko.gradle.docker.tasks.image.DockerBuildImage
 ext['protobuf-java.version'] = libs.versions.protobuf.java.get()
 // Fixes netty-codec-http3 CVE-2026-147403 until the Spring Boot BOM ships 4.2.22+
 ext['netty.version'] = libs.versions.netty.get()
+// Fixes jackson-databind CVE-2026-142546 until the Spring Boot BOM ships Jackson 3.1.10+
+ext['jackson-bom.version'] = libs.versions.jackson3.get()
 
 dependencies {
     implementation project(":contract")
