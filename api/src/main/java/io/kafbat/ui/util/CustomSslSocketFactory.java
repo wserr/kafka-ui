@@ -14,7 +14,7 @@ public class CustomSslSocketFactory extends SSLSocketFactory {
 
   public CustomSslSocketFactory() {
     try {
-      SSLContext sslContext = SSLContext.getInstance("TLS");
+      SSLContext sslContext = SSLContext.getInstance("TLSv1.3");
       sslContext.init(null, InsecureTrustManagerFactory.INSTANCE.getTrustManagers(), new SecureRandom());
 
       socketFactory = sslContext.getSocketFactory();

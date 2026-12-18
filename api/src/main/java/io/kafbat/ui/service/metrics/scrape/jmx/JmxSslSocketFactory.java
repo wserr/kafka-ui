@@ -138,7 +138,7 @@ class JmxSslSocketFactory extends javax.net.ssl.SSLSocketFactory {
       keyManagerFactory.init(keyStore, ssl.keystorePassword().toCharArray());
     }
 
-    SSLContext ctx = SSLContext.getInstance("TLS");
+    SSLContext ctx = SSLContext.getInstance("TLSv1.3");
     ctx.init(
         keyManagerFactory.getKeyManagers(),
         trustManagerFactory.getTrustManagers(),

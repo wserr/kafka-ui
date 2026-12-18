@@ -37,6 +37,12 @@ mcp = '2.1.0'
 spring-ai-mcp = '2.0.2'
 
 netty = '4.2.22.Final'
+jackson3 = '3.1.10'
+wire = '7.1.2'
+zstd-jni = '1.6.0-1'
+javassist = '3.32.0-GA'
+snappy = '1.1.10.12'
+lz4-yawk = '1.12.1'
 prometheus = '1.7.0'
 protobuf-java = '3.25.5'
 lucene = '10.3.2'
@@ -141,7 +147,7 @@ prometheus-metrics-core = {module = 'io.prometheus:prometheus-metrics-core', ver
 prometheus-metrics-textformats = { module = 'io.prometheus:prometheus-metrics-exposition-textformats', version.ref = 'prometheus'}
 prometheus-metrics-exporter-pushgateway  = { module = 'io.prometheus:prometheus-metrics-exporter-pushgateway', version.ref = 'prometheus'}
 
-snappy = {module = 'org.xerial.snappy:snappy-java', version = '1.1.10.12'}
+snappy = {module = 'org.xerial.snappy:snappy-java', version.ref = 'snappy'}
 # CVE-2026-102554 fix, remove once the transitive users (confluent, cel, google clients) pull 33.7.2+
 guava = {module = 'com.google.guava:guava', version = '33.8.0-jre'}
 
@@ -152,4 +158,4 @@ lucene-analysis-common = {module = 'org.apache.lucene:lucene-analysis-common', v
 fastcsv = {module = 'de.siegmar:fastcsv', version = '4.4.0'}
 
 # CVE-2025-12183 fix
-lz4-yawk = {module = 'at.yawk.lz4:lz4-java', version = '1.12.1'}
+lz4-yawk = {module = 'at.yawk.lz4:lz4-java', version.ref = 'lz4-yawk'}

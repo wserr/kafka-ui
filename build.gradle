@@ -3,7 +3,31 @@ plugins {
     alias(libs.plugins.sonarqube)
 }
 
+// Security fixes for transitive dependencies; drop each pin once the upstream BOM/library ships a patched version.
+def pinnedVersions = [
+        'tools.jackson.core'    : libs.versions.jackson3.get(),
+        'com.squareup.wire'     : libs.versions.wire.get(),
+        'com.github.luben'      : libs.versions.zstd.jni.get(),
+        'org.javassist'         : libs.versions.javassist.get(),
+        'org.xerial.snappy'     : libs.versions.snappy.get(),
+        'at.yawk.lz4'           : libs.versions.lz4.yawk.get(),
+]
+
+def nettyVersion = libs.versions.netty.get()
+
 subprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            def pinned = pinnedVersions[details.requested.group]
+            if (pinned != null) {
+                details.useVersion(pinned)
+            } else if (details.requested.group == 'io.netty' && details.requested.name.startsWith('netty-')
+                    && !details.requested.name.startsWith('netty-tcnative')) {
+                details.useVersion(nettyVersion)
+            }
+        }
+    }
+
     if (name != "frontend") {
         apply plugin: "java"
 

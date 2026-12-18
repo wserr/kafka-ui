@@ -9,6 +9,8 @@ RUN pnpm install --frozen-lockfile
 
 COPY . .
 
-RUN pnpm exec playwright install
+RUN pnpm exec playwright install && chown -R pwuser:pwuser /app
+
+USER pwuser
 
 CMD ["pnpm", "test"]
