@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           token: ${{ github.token }}
 
       - name: Run frontend dependency CVE checks
@@ -37,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           token: ${{ github.token }}
 
       - name: Set up JDK

@@ -24,6 +24,8 @@ import com.bmuschko.gradle.docker.tasks.image.DockerBuildImage
 
 // The BOM manages protobuf-java 4.x; confluent, cel and the google clients are built against 3.x. Drop once they move.
 ext['protobuf-java.version'] = libs.versions.protobuf.java.get()
+// Fixes netty-codec-http3 CVE-2026-147403 until the Spring Boot BOM ships 4.2.22+
+ext['netty.version'] = libs.versions.netty.get()
 
 dependencies {
     implementation project(":contract")
@@ -108,6 +110,9 @@ dependencies {
     // Google Managed Service for Kafka IAM support
     implementation (libs.google.managed.kafka.login.handler) {
         exclude group: 'com.google.oauth-client', module: 'google-oauth-client'
+    }
+    implementation (libs.google.api.client) {
+        because("GHSA-m4gc-hcgx-wmc7 fix: the login handler pulls the vulnerable 1.x line")
     }
     implementation (libs.google.oauth.client) {
         because("CVE Fix: It is excluded above because of a vulnerability")

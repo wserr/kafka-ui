@@ -24,6 +24,21 @@ subprojects {
     group = 'io.kafbat'
     version = version
 
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+
+    // Usage: ./gradlew resolveAndLockAll --write-locks
+    tasks.register("resolveAndLockAll") {
+        notCompatibleWithConfigurationCache("Filters configurations at execution time")
+        doFirst {
+            assert gradle.startParameter.writeDependencyLocks
+        }
+        doLast {
+            configurations.findAll { it.canBeResolved }.each { it.resolve() }
+        }
+    }
+
 }
 
 boolean resolveBooleanProperty(String propertyName, boolean defaultValue = false) {

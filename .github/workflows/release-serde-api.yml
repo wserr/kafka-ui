@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           fetch-depth: 0
           token: ${{ github.token }}
 
@@ -34,8 +35,9 @@ jobs:
           cache: 'gradle'
 
       - name: Validate version
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${{ inputs.version }}"
           if echo "$VERSION" | grep -qi 'SNAPSHOT'; then
             echo "::error::Version must not contain SNAPSHOT: $VERSION"
             exit 1
@@ -47,6 +49,7 @@ jobs:
 
       - name: Publish to Maven Central
         env:
+          VERSION: ${{ inputs.version }}
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
           NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
@@ -55,4 +58,4 @@ jobs:
           ./gradlew publishToSonatype \
           closeAndReleaseSonatypeStagingRepository \
           -Prelease=true \
-          -Pversion=${{ inputs.version }}
+          -Pversion="$VERSION"

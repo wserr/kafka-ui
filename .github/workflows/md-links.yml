@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           token: ${{ github.token }}
       - name: Check URLs in files
         uses: urlstechie/urlchecker-action@0.0.34

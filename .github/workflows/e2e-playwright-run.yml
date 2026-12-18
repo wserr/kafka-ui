@@ -19,6 +19,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           token: ${{ github.token }}
           ref: ${{ inputs.sha }}
 
@@ -53,6 +54,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           token: ${{ github.token }}
           ref: ${{ inputs.sha }}
 

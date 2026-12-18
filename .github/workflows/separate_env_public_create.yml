@@ -17,14 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           ref: ${{ github.sha }}
           token: ${{ github.token }}
       - name: get branch name
         id: extract_branch
         run: |
-          tag="${{ github.event.inputs.ENV_NAME }}-$(date '+%F-%H-%M-%S')"
+          tag="${ENV_NAME}-$(date '+%F-%H-%M-%S')"
           echo "tag=${tag}" >> $GITHUB_OUTPUT
         env:
+          ENV_NAME: ${{ github.event.inputs.ENV_NAME }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up JDK
         uses: actions/setup-java@v4.7.0
@@ -80,20 +82,28 @@ jobs:
     needs: build
     steps:
       - name: clone
+        env:
+          INFRA_USER_ACCESS_TOKEN: ${{ secrets.INFRA_USER_ACCESS_TOKEN }}
         run: |
-          git clone https://infra-tech:${{ secrets.INFRA_USER_ACCESS_TOKEN }}@github.com/kafbat/ui-infra.git --branch envs
+          git clone "https://infra-tech:${INFRA_USER_ACCESS_TOKEN}@github.com/kafbat/ui-infra.git" --branch envs
 
       - name: separate env create
+        env:
+          ENV_NAME: ${{ github.event.inputs.ENV_NAME }}
+          UI_PASSWORD: ${{ secrets.FEATURE_TESTING_UI_PASSWORD }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           cd kafka-ui-infra/aws-infrastructure4eks/argocd/scripts
-          bash separate_env_create.sh ${{ github.event.inputs.ENV_NAME }} ${{ secrets.FEATURE_TESTING_UI_PASSWORD }} ${{ needs.build.outputs.tag }}
+          bash separate_env_create.sh "$ENV_NAME" "$UI_PASSWORD" "$TAG"
           git config --global user.email "infra@kafbat.io"
           git config --global user.name "infra-tech"
           git add -A
-          git commit -m "separate env added: ${{ github.event.inputs.ENV_NAME }}" && git push || true
+          git commit -m "separate env added: ${ENV_NAME}" && git push || true
 
       - name: echo separate environment public link
+        env:
+          ENV_NAME: ${{ github.event.inputs.ENV_NAME }}
         run: |
           echo "Please note, separate environment creation takes up to 5-10 minutes."
-          echo "Separate environment will be available at http://${{ github.event.inputs.ENV_NAME }}.-ui.kafbat.io"
+          echo "Separate environment will be available at http://${ENV_NAME}.-ui.kafbat.io"
           echo "Username: admin"

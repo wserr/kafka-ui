@@ -12,13 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: clone
+        env:
+          INFRA_USER_ACCESS_TOKEN: ${{ secrets.INFRA_USER_ACCESS_TOKEN }}
         run: |
-          git clone https://infra-tech:${{ secrets.INFRA_USER_ACCESS_TOKEN }}@github.com/kafbat/ui-infra.git --branch envs
+          git clone "https://infra-tech:${INFRA_USER_ACCESS_TOKEN}@github.com/kafbat/ui-infra.git" --branch envs
       - name: separate environment remove
+        env:
+          ENV_NAME: ${{ github.event.inputs.ENV_NAME }}
         run: |
           cd kafka-ui-infra/aws-infrastructure4eks/argocd/scripts
-          bash separate_env_remove.sh ${{ github.event.inputs.ENV_NAME }}
+          bash separate_env_remove.sh "$ENV_NAME"
           git config --global user.email "infra@kafbat.io"
           git config --global user.name "infra-tech"
           git add -A
-          git commit -m "separate env removed: ${{ github.event.inputs.ENV_NAME }}" && git push || true
+          git commit -m "separate env removed: ${ENV_NAME}" && git push || true

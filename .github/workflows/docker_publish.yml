@@ -10,12 +10,13 @@ on:
         required: true
         type: string
 
-permissions:
-  packages: write
-  id-token: write # Required to authenticate with OIDC for AWS
+permissions: {}
 
 jobs:
   deploy:
+    permissions:
+      packages: write
+      id-token: write # Required to authenticate with OIDC for AWS
     strategy:
       fail-fast: false
       matrix:
@@ -76,18 +77,25 @@ jobs:
           registry-type: public
 
       - name: Set container registry env vars
+        env:
+          MATRIX_REGISTRY: ${{ matrix.registry }}
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+          GH_REPOSITORY: ${{ github.repository }}
         run: |
-          if [ "${{ matrix.registry }}" == "ecr" ]; then
-            echo "REGISTRY=${{ vars.ECR_REGISTRY }}" >> $GITHUB_ENV
-            echo "REPOSITORY=$(basename ${{ github.repository }})" >> $GITHUB_ENV
+          if [ "$MATRIX_REGISTRY" == "ecr" ]; then
+            echo "REGISTRY=${ECR_REGISTRY}" >> $GITHUB_ENV
+            echo "REPOSITORY=$(basename "$GH_REPOSITORY")" >> $GITHUB_ENV
           else
-            echo "REGISTRY=${{ matrix.registry }}" >> $GITHUB_ENV
-            echo "REPOSITORY=${{ github.repository }}" >> $GITHUB_ENV
+            echo "REGISTRY=${MATRIX_REGISTRY}" >> $GITHUB_ENV
+            echo "REPOSITORY=${GH_REPOSITORY}" >> $GITHUB_ENV
           fi
 
       - name: Push images to ${{ matrix.registry }}
+        env:
+          GENERIC_TAG: ${{ inputs.generic_tag }}
+          VERSION: ${{ inputs.version }}
         run: |
-          docker tag kafka-ui:temp ${{ env.REGISTRY }}/${{ env.REPOSITORY }}:${{ inputs.generic_tag }}
-          docker tag kafka-ui:temp ${{ env.REGISTRY }}/${{ env.REPOSITORY }}:${{ inputs.version }}
-          docker push ${{ env.REGISTRY }}/${{ env.REPOSITORY }}:${{ inputs.generic_tag }}
-          docker push ${{ env.REGISTRY }}/${{ env.REPOSITORY }}:${{ inputs.version }}
+          docker tag kafka-ui:temp "${REGISTRY}/${REPOSITORY}:${GENERIC_TAG}"
+          docker tag kafka-ui:temp "${REGISTRY}/${REPOSITORY}:${VERSION}"
+          docker push "${REGISTRY}/${REPOSITORY}:${GENERIC_TAG}"
+          docker push "${REGISTRY}/${REPOSITORY}:${VERSION}"

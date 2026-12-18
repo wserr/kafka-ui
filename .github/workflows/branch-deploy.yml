@@ -17,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha }}
           token: ${{ github.token }}
       - name: get branch name
@@ -79,17 +80,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: clone
+        env:
+          INFRA_USER_ACCESS_TOKEN: ${{ secrets.INFRA_USER_ACCESS_TOKEN }}
         run: |
-          git clone https://infra-tech:${{ secrets.INFRA_USER_ACCESS_TOKEN }}@github.com/kafbat/kafka-ui-infra.git --branch envs
+          git clone "https://infra-tech:${INFRA_USER_ACCESS_TOKEN}@github.com/kafbat/kafka-ui-infra.git" --branch envs
       - name: create deployment
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+          LABEL_NAME: ${{ github.event.label.name }}
+          UI_PASSWORD: ${{ secrets.FEATURE_TESTING_UI_PASSWORD }}
+          DEPLOY: ${{ needs.build.outputs.deploy }}
         run: |
           cd kafka-ui-infra/aws-infrastructure4eks/argocd/scripts
-          echo "Branch:${{ needs.build.outputs.tag }}"
-          ./kafka-ui-deployment-from-branch.sh ${{ needs.build.outputs.tag }} ${{ github.event.label.name }} ${{ secrets.FEATURE_TESTING_UI_PASSWORD }}
+          echo "Branch:${TAG}"
+          ./kafka-ui-deployment-from-branch.sh "$TAG" "$LABEL_NAME" "$UI_PASSWORD"
           git config --global user.email "infra@kafbat.io"
           git config --global user.name "infra-tech"
           git add ../kafka-ui-from-branch/
-          git commit -m "added env:${{ needs.build.outputs.deploy }}" && git push || true
+          git commit -m "added env:${DEPLOY}" && git push || true
 
       - name: update status check for private deployment
         if: ${{ github.event.label.name == 'status/feature_testing' }}
